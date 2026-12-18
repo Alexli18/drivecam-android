@@ -1,6 +1,8 @@
 package com.rut.drivecam
 
 import android.Manifest
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Environment
@@ -8,14 +10,15 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import android.view.View
 import android.view.WindowManager
-import android.widget.Button
-import android.widget.CheckBox
-import android.widget.RadioGroup
+import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -29,6 +32,7 @@ import androidx.camera.video.VideoCapture
 import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
+import androidx.core.os.LocaleListCompat
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.google.android.gms.auth.api.signin.GoogleSignIn
@@ -50,11 +54,19 @@ class MainActivity : AppCompatActivity() {
     private lateinit var previewView: PreviewView
     private lateinit var statusText: TextView
     private lateinit var accountText: TextView
-    private lateinit var loginButton: Button
-    private lateinit var recordButton: Button
-    private lateinit var qualityGroup: RadioGroup
-    private lateinit var wifiOnly: CheckBox
+    private lateinit var loginButton: TextView
+    private lateinit var langButton: TextView
+    private lateinit var qualityChip: TextView
+    private lateinit var wifiChip: TextView
+    private lateinit var recordButton: View
+    private lateinit var recInner: View
+    private lateinit var recPill: LinearLayout
+    private lateinit var recDot: View
+    private lateinit var recText: TextView
+    private lateinit var switchCamera: ImageButton
 
+    private var cameraProvider: ProcessCameraProvider? = null
+    private var useFrontCamera = false
     private var videoCapture: VideoCapture<Recorder>? = null
     private var recording: Recording? = null
     private var currentFile: File? = null
@@ -63,6 +75,7 @@ class MainActivity : AppCompatActivity() {
     private var segmentStartedAt = 0L
     private var segmentsDone = 0
     private var queueInfo = ""
+    private var blink: ObjectAnimator? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private val rotateRunnable = Runnable { rotateSegment() }
@@ -74,11 +87,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val prefs by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
+    private val is720 get() = prefs.getBoolean("hd720", false)
+    private val wifiOnly get() = prefs.getBoolean("wifiOnly", false)
 
     private val permLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
             if (res[Manifest.permission.CAMERA] == true) startCamera()
-            else statusText.text = "Нужно разрешение на камеру (Настройки → Приложения → DriveCam)"
+            else statusText.text = getString(R.string.need_camera)
         }
 
     @Suppress("DEPRECATION")
@@ -88,13 +103,14 @@ class MainActivity : AppCompatActivity() {
                 GoogleSignIn.getSignedInAccountFromIntent(res.data).getResult(ApiException::class.java)
                 updateAccount()
             } catch (e: ApiException) {
-                val msg = when (e.statusCode) {
-                    12501 -> "Вход отменён"
-                    10 -> "Ошибка настройки Google Cloud (код 10): проверьте SHA-1 и имя пакета"
-                    7 -> "Нет интернета"
-                    else -> "Вход не удался (код ${e.statusCode})"
-                }
-                toast(msg)
+                toast(
+                    when (e.statusCode) {
+                        12501 -> getString(R.string.sign_in_cancelled)
+                        10 -> getString(R.string.sign_in_dev_error)
+                        7 -> getString(R.string.no_internet)
+                        else -> getString(R.string.sign_in_failed, e.statusCode)
+                    }
+                )
             }
         }
 
@@ -107,20 +123,35 @@ class MainActivity : AppCompatActivity() {
         statusText = findViewById(R.id.statusText)
         accountText = findViewById(R.id.accountText)
         loginButton = findViewById(R.id.loginButton)
+        langButton = findViewById(R.id.langButton)
+        qualityChip = findViewById(R.id.qualityChip)
+        wifiChip = findViewById(R.id.wifiChip)
         recordButton = findViewById(R.id.recordButton)
-        qualityGroup = findViewById(R.id.qualityGroup)
-        wifiOnly = findViewById(R.id.wifiOnly)
+        recInner = findViewById(R.id.recInner)
+        recPill = findViewById(R.id.recPill)
+        recDot = findViewById(R.id.recDot)
+        recText = findViewById(R.id.recText)
+        switchCamera = findViewById(R.id.switchCamera)
 
-        qualityGroup.check(if (prefs.getBoolean("hd720", false)) R.id.q720 else R.id.q1080)
-        wifiOnly.isChecked = prefs.getBoolean("wifiOnly", false)
+        useFrontCamera = prefs.getBoolean("front", false)
 
-        qualityGroup.setOnCheckedChangeListener { _, id ->
-            prefs.edit().putBoolean("hd720", id == R.id.q720).apply()
-            if (!sessionActive && hasCamera()) startCamera()
+        qualityChip.setOnClickListener {
+            if (sessionActive) return@setOnClickListener
+            prefs.edit().putBoolean("hd720", !is720).apply()
+            updateChips()
+            if (hasCamera()) startCamera()
         }
-        wifiOnly.setOnCheckedChangeListener { _, checked ->
-            prefs.edit().putBoolean("wifiOnly", checked).apply()
+        wifiChip.setOnClickListener {
+            prefs.edit().putBoolean("wifiOnly", !wifiOnly).apply()
+            updateChips()
         }
+        switchCamera.setOnClickListener {
+            if (sessionActive) return@setOnClickListener
+            useFrontCamera = !useFrontCamera
+            prefs.edit().putBoolean("front", useFrontCamera).apply()
+            if (hasCamera()) startCamera()
+        }
+        langButton.setOnClickListener { toggleLanguage() }
         loginButton.setOnClickListener { onLoginClick() }
         recordButton.setOnClickListener { if (sessionActive) stopSession() else startSession() }
 
@@ -128,12 +159,13 @@ class MainActivity : AppCompatActivity() {
             val done = infos.count { it.state == WorkInfo.State.SUCCEEDED }
             val running = infos.count { it.state == WorkInfo.State.RUNNING }
             val waiting = infos.count { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
-            queueInfo = "На Диске: $done · Загружается: $running · Ждёт: $waiting"
+            queueInfo = if (infos.isEmpty()) "" else getString(R.string.queue_status, done, running, waiting)
             updateStatus()
         }
 
         updateAccount()
-        updateButtons()
+        updateChips()
+        updateRecordUi()
 
         val needed = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
         if (needed.all { granted(it) }) startCamera() else permLauncher.launch(needed)
@@ -145,20 +177,34 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
-        // Camera is released when the app goes to background, so end the session cleanly;
+        // The camera is released when the app goes to background, so end the session cleanly;
         // the last clip is still saved and uploaded.
         if (sessionActive) {
             stopSession()
-            toast("Запись остановлена: приложение свернули")
+            toast(getString(R.string.stopped_background))
         }
         handler.removeCallbacks(tickRunnable)
         super.onStop()
     }
 
+    // ---------- Language ----------
+
+    private fun isHebrew(): Boolean {
+        val app = AppCompatDelegate.getApplicationLocales()
+        val lang = if (!app.isEmpty) app[0]?.language else Locale.getDefault().language
+        return lang == "iw" || lang == "he"
+    }
+
+    private fun toggleLanguage() {
+        if (sessionActive) { toast(getString(R.string.stop_first)); return }
+        val next = if (isHebrew()) "en" else "he"
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(next))
+    }
+
     // ---------- Login ----------
 
     private fun onLoginClick() {
-        if (sessionActive) { toast("Сначала остановите запись"); return }
+        if (sessionActive) { toast(getString(R.string.stop_first)); return }
         if (GoogleAuth.account(this) != null) {
             GoogleAuth.client(this).signOut().addOnCompleteListener { updateAccount() }
         } else {
@@ -168,8 +214,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateAccount() {
         val acc = GoogleAuth.account(this)
-        accountText.text = acc?.email?.let { "Google Диск: $it" } ?: "Войдите, чтобы ролики сохранялись на ваш Google Диск"
-        loginButton.text = if (acc != null) "Выйти" else "Войти через Google"
+        accountText.text = acc?.email?.let { getString(R.string.account_connected, it) }
+            ?: getString(R.string.account_none)
+        loginButton.text = getString(if (acc != null) R.string.sign_out else R.string.sign_in)
+        loginButton.isSelected = acc == null
     }
 
     // ---------- Camera ----------
@@ -178,8 +226,8 @@ class MainActivity : AppCompatActivity() {
         val future = ProcessCameraProvider.getInstance(this)
         future.addListener({
             val provider = future.get()
+            cameraProvider = provider
             val preview = Preview.Builder().build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
-            val is720 = qualityGroup.checkedRadioButtonId == R.id.q720
             val recorder = Recorder.Builder()
                 .setQualitySelector(
                     QualitySelector.from(
@@ -190,15 +238,26 @@ class MainActivity : AppCompatActivity() {
                 .setTargetVideoEncodingBitRate(if (is720) BITRATE_720 else BITRATE_1080)
                 .build()
             val vc = VideoCapture.withOutput(recorder)
+
+            var selector = if (useFrontCamera) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+            if (!provider.hasCamera(selector)) {
+                useFrontCamera = !useFrontCamera
+                selector = if (useFrontCamera) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+            }
+            val bothCameras = provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) &&
+                provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
+            switchCamera.visibility = if (bothCameras) View.VISIBLE else View.GONE
+
             try {
                 provider.unbindAll()
-                provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, vc)
+                provider.bindToLifecycle(this, selector, preview, vc)
                 videoCapture = vc
             } catch (e: Exception) {
                 Log.e(TAG, "bind failed", e)
-                statusText.text = "Камера не запустилась: ${e.message}"
+                videoCapture = null
+                statusText.text = getString(R.string.camera_failed, e.message ?: "")
             }
-            updateButtons()
+            updateRecordUi()
             updateStatus()
         }, ContextCompat.getMainExecutor(this))
     }
@@ -206,12 +265,12 @@ class MainActivity : AppCompatActivity() {
     // ---------- Recording ----------
 
     private fun startSession() {
-        if (GoogleAuth.account(this) == null) { toast("Сначала войдите через Google"); return }
-        if (videoCapture == null) { toast("Камера ещё не готова"); return }
+        if (GoogleAuth.account(this) == null) { toast(getString(R.string.sign_in_first)); return }
+        if (videoCapture == null) { toast(getString(R.string.camera_not_ready)); return }
         sessionActive = true
         segmentsDone = 0
         startSegment()
-        updateButtons()
+        updateRecordUi()
     }
 
     private fun stopSession() {
@@ -221,7 +280,7 @@ class MainActivity : AppCompatActivity() {
         currentFile = null
         recording?.stop()
         recording = null
-        updateButtons()
+        updateRecordUi()
         updateStatus()
     }
 
@@ -269,7 +328,7 @@ class MainActivity : AppCompatActivity() {
 
         if (file.exists() && file.length() > 0) {
             segmentsDone++
-            UploadWorker.enqueue(this, file, email, wifiOnly.isChecked)
+            UploadWorker.enqueue(this, file, email, wifiOnly)
         } else {
             file.delete()
         }
@@ -288,22 +347,57 @@ class MainActivity : AppCompatActivity() {
 
     // ---------- UI ----------
 
-    private fun updateButtons() {
-        recordButton.text = if (sessionActive) "■  Остановить запись" else "●  Начать запись"
-        recordButton.isEnabled = videoCapture != null
-        for (i in 0 until qualityGroup.childCount) qualityGroup.getChildAt(i).isEnabled = !sessionActive
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun updateChips() {
+        qualityChip.text = getString(if (is720) R.string.quality_720 else R.string.quality_1080)
+        wifiChip.isSelected = wifiOnly
+    }
+
+    private fun updateRecordUi() {
+        val size = dp(if (sessionActive) 30 else 60)
+        val lp = recInner.layoutParams
+        lp.width = size
+        lp.height = size
+        recInner.layoutParams = lp
+        recInner.setBackgroundResource(if (sessionActive) R.drawable.rec_inner_active else R.drawable.rec_inner_idle)
+        recordButton.contentDescription = getString(if (sessionActive) R.string.stop_recording else R.string.start_recording)
+        recordButton.alpha = if (videoCapture != null) 1f else 0.4f
+
+        val idleControls = if (sessionActive) 0.35f else 1f
+        qualityChip.alpha = idleControls
+        switchCamera.alpha = idleControls
+        langButton.alpha = idleControls
+        loginButton.alpha = idleControls
+
+        recPill.visibility = if (sessionActive) View.VISIBLE else View.GONE
+        if (sessionActive) {
+            if (blink == null) {
+                blink = ObjectAnimator.ofFloat(recDot, View.ALPHA, 1f, 0.15f).apply {
+                    duration = 600
+                    repeatMode = ValueAnimator.REVERSE
+                    repeatCount = ValueAnimator.INFINITE
+                    start()
+                }
+            }
+        } else {
+            blink?.cancel()
+            blink = null
+            recDot.alpha = 1f
+        }
     }
 
     private fun updateStatus() {
-        val line1 = when {
-            sessionActive -> {
-                val s = ((SystemClock.elapsedRealtime() - segmentStartedAt) / 1000).coerceAtLeast(0)
-                "● Запись · ролик ${segmentsDone + 1} · %d:%02d / 2:00".format(s / 60, s % 60)
-            }
-            videoCapture == null -> "Камера запускается…"
-            else -> "Готово к записи"
+        if (sessionActive) {
+            val s = ((SystemClock.elapsedRealtime() - segmentStartedAt) / 1000).coerceIn(0, 120)
+            recText.text = String.format(Locale.US, "REC  %d:%02d / 2:00  #%d", s / 60, s % 60, segmentsDone + 1)
         }
-        statusText.text = if (queueInfo.isEmpty()) line1 else "$line1\n$queueInfo"
+        val line1 = when {
+            sessionActive -> null
+            videoCapture == null -> getString(R.string.status_camera_starting)
+            else -> getString(R.string.status_ready)
+        }
+        statusText.text = listOfNotNull(line1, queueInfo.ifEmpty { null }).joinToString("\n")
     }
 
     private fun hasCamera() = granted(Manifest.permission.CAMERA)

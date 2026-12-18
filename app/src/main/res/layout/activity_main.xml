@@ -9,6 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- Top bar: account, language, sign in/out -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -16,73 +17,160 @@
         android:background="#99000000"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="10dp">
+        android:paddingStart="14dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
 
         <TextView
             android:id="@+id/accountText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAlignment="viewStart"
             android:textColor="#FFFFFF"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 
-        <Button
+        <TextView
+            android:id="@+id/langButton"
+            android:layout_width="40dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/chip"
+            android:gravity="center"
+            android:text="@string/lang_toggle"
+            android:textColor="@color/chip_text"
+            android:textSize="13sp" />
+
+        <TextView
             android:id="@+id/loginButton"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAllCaps="false" />
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/chip"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/chip_text"
+            android:textSize="13sp" />
     </LinearLayout>
 
+    <!-- Blinking REC + timer -->
+    <LinearLayout
+        android:id="@+id/recPill"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="64dp"
+        android:background="@drawable/pill_dark"
+        android:gravity="center_vertical"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/recDot"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:background="@drawable/rec_dot" />
+
+        <TextView
+            android:id="@+id/recText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFamily="monospace"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <!-- Bottom panel -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:background="#99000000"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:paddingTop="10dp"
+        android:paddingBottom="18dp">
 
         <TextView
             android:id="@+id/statusText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp" />
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="#DDFFFFFF"
+            android:textSize="13sp" />
 
-        <RadioGroup
-            android:id="@+id/qualityGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <RadioButton
-                android:id="@+id/q1080"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="1080p (~75 МБ/2 мин)"
-                android:textColor="#FFFFFF" />
-
-            <RadioButton
-                android:id="@+id/q720"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="720p (~45 МБ)"
-                android:textColor="#FFFFFF" />
-        </RadioGroup>
-
-        <CheckBox
-            android:id="@+id/wifiOnly"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Загружать только по Wi‑Fi"
-            android:textColor="#FFFFFF" />
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/recordButton"
+            <TextView
+                android:id="@+id/qualityChip"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:background="@drawable/chip"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:textColor="@color/chip_text"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/wifiChip"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/chip"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/wifi_only"
+                android:textColor="@color/chip_text"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:layout_marginTop="6dp"
-            android:textAllCaps="false"
-            android:textSize="18sp" />
+            android:layout_height="84dp"
+            android:layout_marginTop="12dp">
+
+            <FrameLayout
+                android:id="@+id/recordButton"
+                android:layout_width="78dp"
+                android:layout_height="78dp"
+                android:layout_gravity="center"
+                android:background="@drawable/rec_ring"
+                android:clickable="true"
+                android:focusable="true">
+
+                <View
+                    android:id="@+id/recInner"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/rec_inner_idle" />
+            </FrameLayout>
+
+            <ImageButton
+                android:id="@+id/switchCamera"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_gravity="center_vertical|end"
+                android:layout_marginEnd="36dp"
+                android:background="@drawable/round_dark"
+                android:contentDescription="@string/switch_camera"
+                android:src="@drawable/ic_switch_camera" />
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>

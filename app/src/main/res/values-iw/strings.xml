@@ -1,0 +1,26 @@
+<resources>
+    <string name="sign_in">התחברות עם Google</string>
+    <string name="sign_out">התנתקות</string>
+    <string name="account_connected">Drive: %1$s</string>
+    <string name="account_none">התחברו כדי לשמור סרטונים ב-Google Drive שלכם</string>
+    <string name="status_ready">מוכן להקלטה</string>
+    <string name="status_camera_starting">מפעיל מצלמה…</string>
+    <string name="queue_status">ב-Drive: %1$d · בהעלאה: %2$d · ממתינים: %3$d</string>
+    <string name="quality_1080">1080p · כ-75 מ״ב</string>
+    <string name="quality_720">720p · כ-45 מ״ב</string>
+    <string name="wifi_only">רק ב-Wi‑Fi</string>
+    <string name="need_camera">נדרשת הרשאת מצלמה (הגדרות ← אפליקציות ← DriveCam)</string>
+    <string name="sign_in_cancelled">ההתחברות בוטלה</string>
+    <string name="sign_in_dev_error">שגיאת הגדרה ב-Google Cloud (קוד 10): בדקו SHA-1 ושם חבילה</string>
+    <string name="no_internet">אין חיבור לאינטרנט</string>
+    <string name="sign_in_failed">ההתחברות נכשלה (קוד %1$d)</string>
+    <string name="stopped_background">ההקלטה נעצרה: האפליקציה מוזערה</string>
+    <string name="stop_first">קודם עצרו את ההקלטה</string>
+    <string name="sign_in_first">קודם התחברו עם Google</string>
+    <string name="camera_not_ready">המצלמה עוד לא מוכנה</string>
+    <string name="camera_failed">המצלמה לא הופעלה: %1$s</string>
+    <string name="switch_camera">החלפת מצלמה</string>
+    <string name="start_recording">התחלת הקלטה</string>
+    <string name="stop_recording">עצירת הקלטה</string>
+    <string name="lang_toggle">EN</string>
+</resources>
