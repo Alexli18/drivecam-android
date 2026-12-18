@@ -1,5 +1,19 @@
 # DriveCam
 
+## 📲 Установка / Installation / התקנה
+
+**[⬇️ Download DriveCam.apk](https://github.com/Alexli18/drivecam-android/releases/download/latest/DriveCam.apk)**
+
+📖 Пошаговая инструкция для всех, без технических знаний:
+
+- 🇬🇧 [Installation guide (English)](https://alexli18.github.io/drivecam-android/install.html#en)
+- 🇮🇱 [מדריך התקנה (עברית)](https://alexli18.github.io/drivecam-android/install.html#he)
+- 🇷🇺 [Инструкция по установке (русский)](https://alexli18.github.io/drivecam-android/install.html#ru)
+
+🔒 [Privacy Policy](https://alexli18.github.io/drivecam-android/privacy.html)
+
+---
+
 Приложение для Android: снимает видео без остановки, а каждые 2 минуты сохраняет готовый ролик и загружает его на Google Диск пользователя: в папку **DriveCam** или в выбранную им папку.
 
 - Каждый пользователь входит своим Google-аккаунтом, поэтому ролики попадают на его собственный Диск.
