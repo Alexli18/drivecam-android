@@ -12,6 +12,12 @@
 - Запись идёт, пока приложение открыто: экран не гаснет. Если свернуть приложение, запись остановится, а последний ролик всё равно загрузится.
 - Требуется Android 8.0 или новее.
 
+## Ссылки
+
+- Сайт: https://alexli18.github.io/drivecam-android/
+- Политика конфиденциальности: https://alexli18.github.io/drivecam-android/privacy.html
+- Google Cloud: проект «My First Project» (`rosy-hangout-456909-g2`), приложение опубликовано (In production).
+
 ## Сборка
 
 GitHub Actions собирает APK при каждом push в `main`. Готовый файл появляется в **Releases → latest → DriveCam.apk**.
