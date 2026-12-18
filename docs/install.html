@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveCam — Installation guide</title>
+<style>
+  :root { --red: #E24B4A; --ink: #1d1d1f; --muted: #6b6b6b; --line: #e6e6e6; --soft: #f6f6f4; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; color: var(--ink); line-height: 1.65; font-size: 17px; }
+  header { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); z-index: 5; }
+  .bar { max-width: 760px; margin: 0 auto; padding: 10px 18px; display: flex; align-items: center; gap: 10px; }
+  .logo { font-weight: 700; flex: 1; }
+  .logo span { color: var(--red); }
+  .langs button { border: 1px solid var(--line); background: #fff; border-radius: 18px; padding: 6px 12px; font-size: 15px; cursor: pointer; }
+  .langs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 18px 60px; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 22px 0 6px; }
+  h2 { font-size: 21px; margin: 0 0 8px; }
+  .lead { color: var(--muted); margin-top: 0; }
+  .step { display: flex; gap: 14px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .num { flex: 0 0 36px; height: 36px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .step > div { flex: 1; min-width: 0; }
+  .step p { margin: 6px 0; }
+  .step ol, .step ul { padding-inline-start: 22px; margin: 6px 0; }
+  .btn { display: inline-block; background: var(--red); color: #fff !important; text-decoration: none; font-weight: 700; padding: 12px 20px; border-radius: 12px; margin: 6px 0; }
+  .note { background: var(--soft); border-radius: 12px; padding: 12px 14px; margin: 10px 0; font-size: 16px; }
+  .warn { background: #fff4e5; }
+  .path { font-weight: 600; }
+  details { border-top: 1px solid var(--line); padding: 12px 0; }
+  summary { font-weight: 600; cursor: pointer; }
+  footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 30px; }
+  [lang="he"] { direction: rtl; text-align: right; }
+  .lang { display: none; }
+  .lang.show { display: block; }
+  code, .ltr { direction: ltr; unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">Drive<span>Cam</span></div>
+    <div class="langs">
+      <button data-l="en">EN</button>
+      <button data-l="he">עב</button>
+      <button data-l="ru">RU</button>
+    </div>
+  </div>
+</header>
+<main>
+
+<!-- ===================== ENGLISH ===================== -->
+<section class="lang" id="en" lang="en">
+<h1>How to install DriveCam</h1>
+<p class="lead">A step-by-step guide. No technical knowledge needed. Takes about 5 minutes. Do everything on your Android phone.</p>
+
+<div class="step"><div class="num">1</div><div>
+<h2>Check your phone</h2>
+<p>DriveCam works on <b>Android 8 or newer</b>. To check: open <span class="path">Settings → About phone</span> and look at “Android version”. iPhone is not supported.</p>
+</div></div>
+
+<div class="step"><div class="num">2</div><div>
+<h2>Download the app</h2>
+<p>Open this page on your phone and tap the button:</p>
+<a class="btn" href="https://github.com/Alexli18/drivecam-android/releases/download/latest/DriveCam.apk">Download DriveCam.apk</a>
+<p>If the browser warns that “this type of file can harm your device”, tap <b>Download anyway</b>. This warning appears for every app that is not from Google Play.</p>
+</div></div>
+
+<div class="step"><div class="num">3</div><div>
+<h2>Open the downloaded file</h2>
+<p>When the download finishes, tap <b>Open</b> in the notification. If you missed it, open the <b>Files</b> app (or “My Files”) → <b>Downloads</b> → tap <b>DriveCam.apk</b>.</p>
+</div></div>
+
+<div class="step"><div class="num">4</div><div>
+<h2>Allow installing apps from this source</h2>
+<p>The first time, Android asks for permission to install apps from your browser:</p>
+<ol>
+<li>Tap <b>Settings</b> in the message.</li>
+<li>Turn on <b>Allow from this source</b>.</li>
+<li>Press the <b>Back</b> button, then tap <b>Install</b>.</li>
+</ol>
+<p class="note">This is needed only once. After installing you can turn it off again in the same place.</p>
+</div></div>
+
+<div class="step"><div class="num">5</div><div>
+<h2>If Google Play Protect blocks the app</h2>
+<p>You may see “App blocked to protect your device” or “Unsafe app blocked”. This happens because DriveCam is not from Google Play, not because it is harmful.</p>
+<ol>
+<li>Tap <b>More details</b> (the small arrow) and then <b>Install anyway</b>.</li>
+<li>If there is no such button: open <b>Google Play</b> → tap your profile picture (top right) → <b>Play Protect</b> → the gear icon → turn off <b>Scan apps with Play Protect</b>. Install DriveCam again.</li>
+</ol>
+<p class="note warn"><b>Important:</b> after installing, go back to the same place and turn <b>Scan apps with Play Protect</b> on again.</p>
+</div></div>
+
+<div class="step"><div class="num">6</div><div>
+<h2>Open DriveCam and allow camera and microphone</h2>
+<p>Find the DriveCam icon and open it. The app asks two questions, answer <b>While using the app</b> (or <b>Allow</b>) to both:</p>
+<ul><li>Camera, to record video.</li><li>Microphone, to record sound. If you refuse, videos will be silent.</li></ul>
+</div></div>
+
+<div class="step"><div class="num">7</div><div>
+<h2>Sign in with Google</h2>
+<ol>
+<li>Tap <b>Sign in with Google</b> at the top.</li>
+<li>Choose your Google account.</li>
+<li>Google shows what DriveCam may do: <i>“See, edit, create and delete only the specific Google Drive files you use with this app”</i>. Tap <b>Continue</b> / <b>Allow</b>.</li>
+</ol>
+<p class="note">DriveCam cannot see your other files on Google Drive. It only sees the folders and videos it created itself.</p>
+</div></div>
+
+<div class="step"><div class="num">8</div><div>
+<h2>Choose where to save videos</h2>
+<p>Tap the folder button (<b>Folder: DriveCam</b>). Pick a folder from the list, or tap <b>+ New folder</b>, type a name and tap <b>Create</b>. If you skip this, videos go to the <b>DriveCam</b> folder.</p>
+</div></div>
+
+<div class="step"><div class="num">9</div><div>
+<h2>Choose quality and upload mode</h2>
+<ul>
+<li><b>1080p · ~75 MB</b>: good quality (default). Tap it to switch to <b>720p · ~45 MB</b>, which uses less space and internet.</li>
+<li><b>Wi‑Fi only</b>: when turned on (white), videos upload only over Wi‑Fi to save mobile data. They wait on the phone until Wi‑Fi is available.</li>
+</ul>
+</div></div>
+
+<div class="step"><div class="num">10</div><div>
+<h2>Record</h2>
+<ol>
+<li>Tap the big <b>red round button</b>. A blinking <b>REC</b> with a timer appears at the top.</li>
+<li>Every 2 minutes the finished clip is sent to Google Drive automatically. Recording does not stop.</li>
+<li>To stop, tap the red square button. The last clip is uploaded too.</li>
+</ol>
+<p class="note warn">Keep the app open on the screen while recording. If you switch to another app or lock the phone, recording stops (the already recorded part is still saved and uploaded).</p>
+<p>The line at the bottom shows progress: <b>On Drive</b> (uploaded), <b>Uploading</b>, <b>Waiting</b>.</p>
+</div></div>
+
+<div class="step"><div class="num">11</div><div>
+<h2>Find your videos</h2>
+<p>Open the <b>Google Drive</b> app (or drive.google.com on a computer) → <b>My Drive</b> → the folder you chose (for example <b>DriveCam</b>). Files are named by date and time, for example <span class="ltr">DriveCam_2026-12-18_15-30-00.mp4</span>.</p>
+</div></div>
+
+<div class="step"><div class="num">12</div><div>
+<h2>Updating the app</h2>
+<p>To get a new version, download the file again from step 2 and install it over the old one. Your settings and sign-in are kept.</p>
+</div></div>
+
+<h2 style="margin-top:28px">Problems and answers</h2>
+<details><summary>“Google Cloud setup error (code 10)” when signing in</summary><p>Wait a few minutes and try again: close the app completely and reopen it. If it continues, contact us (below).</p></details>
+<details><summary>Videos are not uploading</summary><p>Check the internet connection. If <b>Wi‑Fi only</b> is on, connect to Wi‑Fi. Uploading continues even if you close the app, and it retries automatically.</p></details>
+<details><summary>The language is wrong</summary><p>Tap the <b>EN / עב</b> button at the top of the app to switch between English and Hebrew.</p></details>
+<details><summary>The phone gets warm or the battery drains</summary><p>Continuous video recording is heavy work. For long recordings keep the phone on a charger and choose 720p.</p></details>
+<details><summary>How much space does it use on Google Drive?</summary><p>About 75 MB per 2 minutes in 1080p (about 2.3 GB per hour), or about 45 MB per 2 minutes in 720p (about 1.4 GB per hour). A free Google account has 15 GB.</p></details>
+<details><summary>How do I switch account or sign out?</summary><p>Tap <b>Sign out</b> at the top, then <b>Sign in with Google</b> and choose another account. To remove DriveCam's access completely: <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p></details>
+
+<footer>Questions: <a href="mailto:alexiguy1807@gmail.com">alexiguy1807@gmail.com</a> · <a href="privacy.html">Privacy Policy</a> · <a href="./">DriveCam</a></footer>
+</section>
+
+<!-- ===================== HEBREW ===================== -->
+<section class="lang" id="he" lang="he">
+<h1>איך מתקינים את DriveCam</h1>
+<p class="lead">מדריך צעד אחר צעד, בלי צורך בידע טכני. לוקח בערך 5 דקות. עושים הכול בטלפון ה-Android.</p>
+
+<div class="step"><div class="num">1</div><div>
+<h2>בודקים את הטלפון</h2>
+<p>DriveCam עובדת ב-<b>Android 8 ומעלה</b>. כדי לבדוק: פותחים <span class="path">הגדרות ← אודות הטלפון</span> ומסתכלים על „גרסת Android”. אייפון לא נתמך.</p>
+</div></div>
+
+<div class="step"><div class="num">2</div><div>
+<h2>מורידים את האפליקציה</h2>
+<p>פותחים את העמוד הזה בטלפון ולוחצים על הכפתור:</p>
+<a class="btn" href="https://github.com/Alexli18/drivecam-android/releases/download/latest/DriveCam.apk">הורדת DriveCam.apk</a>
+<p>אם הדפדפן מזהיר ש„סוג קובץ זה עלול להזיק למכשיר”, לוחצים <b>הורד בכל זאת</b>. האזהרה הזו מופיעה לכל אפליקציה שלא מ-Google Play.</p>
+</div></div>
+
+<div class="step"><div class="num">3</div><div>
+<h2>פותחים את הקובץ שהורד</h2>
+<p>כשההורדה מסתיימת, לוחצים <b>פתח</b> בהתראה. אם פספסתם, פותחים את אפליקציית <b>קבצים</b> (או „הקבצים שלי”) ← <b>הורדות</b> ← לוחצים על <b>DriveCam.apk</b>.</p>
+</div></div>
+
+<div class="step"><div class="num">4</div><div>
+<h2>מאשרים התקנה ממקור זה</h2>
+<p>בפעם הראשונה Android מבקש אישור להתקין אפליקציות מהדפדפן:</p>
+<ol>
+<li>לוחצים <b>הגדרות</b> בהודעה.</li>
+<li>מפעילים <b>אפשר ממקור זה</b>.</li>
+<li>לוחצים <b>חזרה</b> ואז <b>התקן</b>.</li>
+</ol>
+<p class="note">צריך לעשות את זה רק פעם אחת. אחרי ההתקנה אפשר לכבות את זה שוב באותו מקום.</p>
+</div></div>
+
+<div class="step"><div class="num">5</div><div>
+<h2>אם Google Play Protect חוסם את האפליקציה</h2>
+<p>ייתכן שתופיע הודעה „האפליקציה נחסמה כדי להגן על המכשיר”. זה קורה כי DriveCam לא מ-Google Play, ולא כי היא מזיקה.</p>
+<ol>
+<li>לוחצים <b>פרטים נוספים</b> (החץ הקטן) ואז <b>התקן בכל זאת</b>.</li>
+<li>אם אין כפתור כזה: פותחים <b>Google Play</b> ← לוחצים על תמונת הפרופיל (למעלה) ← <b>Play Protect</b> ← סמל גלגל השיניים ← מכבים <b>סריקת אפליקציות באמצעות Play Protect</b>. מתקינים את DriveCam שוב.</li>
+</ol>
+<p class="note warn"><b>חשוב:</b> אחרי ההתקנה חוזרים לאותו מקום ומפעילים שוב את <b>סריקת אפליקציות באמצעות Play Protect</b>.</p>
+</div></div>
+
+<div class="step"><div class="num">6</div><div>
+<h2>פותחים את DriveCam ומאשרים מצלמה ומיקרופון</h2>
+<p>מוצאים את הסמל של DriveCam ופותחים. האפליקציה שואלת שתי שאלות, עונים <b>בזמן השימוש באפליקציה</b> (או <b>אישור</b>) לשתיהן:</p>
+<ul><li>מצלמה, כדי לצלם וידאו.</li><li>מיקרופון, כדי להקליט קול. אם מסרבים, הסרטונים יהיו בלי קול.</li></ul>
+</div></div>
+
+<div class="step"><div class="num">7</div><div>
+<h2>מתחברים עם Google</h2>
+<ol>
+<li>לוחצים <b>התחברות עם Google</b> למעלה.</li>
+<li>בוחרים את חשבון ה-Google שלכם.</li>
+<li>Google מציג מה DriveCam רשאית לעשות: <i>לראות, לערוך, ליצור ולמחוק רק את קובצי Google Drive שבהם אתם משתמשים עם האפליקציה הזו</i>. לוחצים <b>המשך</b> / <b>אישור</b>.</li>
+</ol>
+<p class="note">DriveCam לא רואה את שאר הקבצים שלכם ב-Google Drive. היא רואה רק תיקיות וסרטונים שהיא עצמה יצרה.</p>
+</div></div>
+
+<div class="step"><div class="num">8</div><div>
+<h2>בוחרים איפה לשמור את הסרטונים</h2>
+<p>לוחצים על כפתור התיקייה (<b>תיקייה: DriveCam</b>). בוחרים תיקייה מהרשימה, או לוחצים <b>+ תיקייה חדשה</b>, כותבים שם ולוחצים <b>יצירה</b>. אם מדלגים על השלב הזה, הסרטונים נשמרים בתיקייה <b>DriveCam</b>.</p>
+</div></div>
+
+<div class="step"><div class="num">9</div><div>
+<h2>בוחרים איכות ואופן העלאה</h2>
+<ul>
+<li><b>1080p · כ-75 מ״ב</b>: איכות טובה (ברירת מחדל). לחיצה מחליפה ל-<b>720p · כ-45 מ״ב</b>, שתופס פחות מקום ואינטרנט.</li>
+<li><b>רק ב-Wi‑Fi</b>: כשהוא דולק (לבן), הסרטונים עולים רק ב-Wi‑Fi כדי לחסוך בחבילת הגלישה. עד אז הם מחכים בטלפון.</li>
+</ul>
+</div></div>
+
+<div class="step"><div class="num">10</div><div>
+<h2>מקליטים</h2>
+<ol>
+<li>לוחצים על <b>הכפתור האדום העגול</b> הגדול. למעלה מופיע <b>REC</b> מהבהב עם טיימר.</li>
+<li>כל 2 דקות הקטע המוכן נשלח אוטומטית ל-Google Drive. ההקלטה לא נעצרת.</li>
+<li>כדי לעצור, לוחצים על הריבוע האדום. גם הקטע האחרון יועלה.</li>
+</ol>
+<p class="note warn">משאירים את האפליקציה פתוחה על המסך בזמן ההקלטה. אם עוברים לאפליקציה אחרת או נועלים את הטלפון, ההקלטה נעצרת (מה שכבר הוקלט נשמר ומועלה).</p>
+<p>השורה בתחתית מציגה את ההתקדמות: <b>ב-Drive</b> (הועלו), <b>בהעלאה</b>, <b>ממתינים</b>.</p>
+</div></div>
+
+<div class="step"><div class="num">11</div><div>
+<h2>איפה הסרטונים</h2>
+<p>פותחים את אפליקציית <b>Google Drive</b> (או drive.google.com במחשב) ← <b>האחסון שלי</b> ← התיקייה שבחרתם (למשל <b>DriveCam</b>). שמות הקבצים לפי תאריך ושעה, למשל <span class="ltr">DriveCam_2026-12-18_15-30-00.mp4</span>.</p>
+</div></div>
+
+<div class="step"><div class="num">12</div><div>
+<h2>עדכון האפליקציה</h2>
+<p>כדי לקבל גרסה חדשה, מורידים שוב את הקובץ משלב 2 ומתקינים על הגרסה הישנה. ההגדרות וההתחברות נשמרות.</p>
+</div></div>
+
+<h2 style="margin-top:28px">בעיות ותשובות</h2>
+<details><summary>„שגיאת הגדרה ב-Google Cloud (קוד 10)” בזמן ההתחברות</summary><p>מחכים כמה דקות ומנסים שוב: סוגרים את האפליקציה לגמרי ופותחים מחדש. אם זה ממשיך, כתבו לנו (למטה).</p></details>
+<details><summary>הסרטונים לא עולים</summary><p>בודקים את חיבור האינטרנט. אם <b>רק ב-Wi‑Fi</b> דולק, מתחברים ל-Wi‑Fi. ההעלאה ממשיכה גם אם סוגרים את האפליקציה, ומנסה שוב אוטומטית.</p></details>
+<details><summary>השפה לא נכונה</summary><p>לוחצים על כפתור <b>EN / עב</b> בראש האפליקציה כדי לעבור בין אנגלית לעברית.</p></details>
+<details><summary>הטלפון מתחמם או הסוללה נגמרת</summary><p>הקלטת וידאו רציפה היא עבודה כבדה. בהקלטות ארוכות כדאי לחבר את הטלפון למטען ולבחור 720p.</p></details>
+<details><summary>כמה מקום זה תופס ב-Google Drive?</summary><p>בערך 75 מ״ב ל-2 דקות ב-1080p (כ-2.3 ג״ב לשעה), או כ-45 מ״ב ל-2 דקות ב-720p (כ-1.4 ג״ב לשעה). בחשבון Google חינמי יש 15 ג״ב.</p></details>
+<details><summary>איך מחליפים חשבון או מתנתקים?</summary><p>לוחצים <b>התנתקות</b> למעלה, ואז <b>התחברות עם Google</b> ובוחרים חשבון אחר. כדי לבטל לגמרי את הגישה של DriveCam: <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p></details>
+
+<footer>שאלות: <a href="mailto:alexiguy1807@gmail.com">alexiguy1807@gmail.com</a> · <a href="privacy.html#he">מדיניות פרטיות</a> · <a href="./">DriveCam</a></footer>
+</section>
+
+<!-- ===================== RUSSIAN ===================== -->
+<section class="lang" id="ru" lang="ru">
+<h1>Как установить DriveCam</h1>
+<p class="lead">Пошаговая инструкция, никаких технических знаний не нужно. Займёт около 5 минут. Всё делается на телефоне с Android.</p>
+
+<div class="step"><div class="num">1</div><div>
+<h2>Проверьте телефон</h2>
+<p>DriveCam работает на <b>Android 8 и новее</b>. Как проверить: откройте <span class="path">Настройки → О телефоне</span> и посмотрите «Версия Android». iPhone не поддерживается.</p>
+</div></div>
+
+<div class="step"><div class="num">2</div><div>
+<h2>Скачайте приложение</h2>
+<p>Откройте эту страницу на телефоне и нажмите кнопку:</p>
+<a class="btn" href="https://github.com/Alexli18/drivecam-android/releases/download/latest/DriveCam.apk">Скачать DriveCam.apk</a>
+<p>Если браузер предупредит, что «файл может нанести вред устройству», нажмите <b>Всё равно скачать</b>. Это предупреждение появляется для любого приложения не из Google Play.</p>
+</div></div>
+
+<div class="step"><div class="num">3</div><div>
+<h2>Откройте скачанный файл</h2>
+<p>Когда загрузка закончится, нажмите <b>Открыть</b> в уведомлении. Если пропустили, откройте приложение <b>Файлы</b> (или «Мои файлы») → <b>Загрузки</b> → нажмите <b>DriveCam.apk</b>.</p>
+</div></div>
+
+<div class="step"><div class="num">4</div><div>
+<h2>Разрешите установку из этого источника</h2>
+<p>В первый раз Android попросит разрешение устанавливать приложения из браузера:</p>
+<ol>
+<li>Нажмите <b>Настройки</b> в сообщении.</li>
+<li>Включите <b>Разрешить установку из этого источника</b>.</li>
+<li>Нажмите <b>Назад</b>, затем <b>Установить</b>.</li>
+</ol>
+<p class="note">Это нужно сделать один раз. После установки разрешение можно выключить там же.</p>
+</div></div>
+
+<div class="step"><div class="num">5</div><div>
+<h2>Если Google Play Защита блокирует приложение</h2>
+<p>Может появиться окно «Приложение заблокировано для защиты устройства». Так бывает, потому что DriveCam не из Google Play, а не потому, что оно опасное.</p>
+<ol>
+<li>Нажмите <b>Подробнее</b> (маленькая стрелка), затем <b>Всё равно установить</b>.</li>
+<li>Если такой кнопки нет: откройте <b>Google Play</b> → нажмите на свой аватар (справа вверху) → <b>Play Защита</b> → значок шестерёнки → выключите <b>Проверять приложения с помощью Play Защиты</b>. Установите DriveCam ещё раз.</li>
+</ol>
+<p class="note warn"><b>Важно:</b> после установки вернитесь туда же и снова включите <b>Проверять приложения с помощью Play Защиты</b>.</p>
+</div></div>
+
+<div class="step"><div class="num">6</div><div>
+<h2>Откройте DriveCam и разрешите камеру и микрофон</h2>
+<p>Найдите значок DriveCam и откройте его. Приложение задаст два вопроса, на оба ответьте <b>При использовании приложения</b> (или <b>Разрешить</b>):</p>
+<ul><li>Камера, чтобы снимать видео.</li><li>Микрофон, чтобы записывать звук. Если отказать, видео будет без звука.</li></ul>
+</div></div>
+
+<div class="step"><div class="num">7</div><div>
+<h2>Войдите через Google</h2>
+<ol>
+<li>Нажмите <b>Sign in with Google</b> вверху. Приложение на английском или иврите, язык переключается кнопкой <b>EN / עב</b>.</li>
+<li>Выберите свой Google-аккаунт.</li>
+<li>Google покажет, что разрешается DriveCam: <i>просматривать, изменять, создавать и удалять только те файлы Google Диска, которые вы используете с этим приложением</i>. Нажмите <b>Продолжить</b> / <b>Разрешить</b>.</li>
+</ol>
+<p class="note">DriveCam не видит другие ваши файлы на Google Диске, только папки и видео, которые создало само.</p>
+</div></div>
+
+<div class="step"><div class="num">8</div><div>
+<h2>Выберите, куда сохранять видео</h2>
+<p>Нажмите кнопку с папкой (<b>Folder: DriveCam</b>). Выберите папку из списка или нажмите <b>+ New folder</b>, введите название и нажмите <b>Create</b>. Если пропустить этот шаг, видео попадут в папку <b>DriveCam</b>.</p>
+</div></div>
+
+<div class="step"><div class="num">9</div><div>
+<h2>Выберите качество и способ загрузки</h2>
+<ul>
+<li><b>1080p · ~75 MB</b>: хорошее качество (по умолчанию). Нажатие переключает на <b>720p · ~45 MB</b>: меньше места и интернета.</li>
+<li><b>Wi‑Fi only</b>: когда включено (кнопка белая), видео загружаются только по Wi‑Fi, чтобы не тратить мобильный интернет. До этого они ждут на телефоне.</li>
+</ul>
+</div></div>
+
+<div class="step"><div class="num">10</div><div>
+<h2>Снимайте</h2>
+<ol>
+<li>Нажмите большую <b>красную круглую кнопку</b>. Вверху появится мигающий <b>REC</b> с таймером.</li>
+<li>Каждые 2 минуты готовый ролик автоматически отправляется на Google Диск. Запись при этом не останавливается.</li>
+<li>Чтобы остановить, нажмите на красный квадрат. Последний ролик тоже загрузится.</li>
+</ol>
+<p class="note warn">Во время записи приложение должно оставаться открытым на экране. Если переключиться на другое приложение или заблокировать телефон, запись остановится (то, что уже снято, сохранится и загрузится).</p>
+<p>Строка внизу показывает прогресс: <b>On Drive</b> (уже на Диске), <b>Uploading</b> (загружается), <b>Waiting</b> (ждёт).</p>
+</div></div>
+
+<div class="step"><div class="num">11</div><div>
+<h2>Где найти видео</h2>
+<p>Откройте приложение <b>Google Диск</b> (или drive.google.com на компьютере) → <b>Мой диск</b> → выбранная папка (например, <b>DriveCam</b>). Файлы названы по дате и времени, например <span class="ltr">DriveCam_2026-12-18_15-30-00.mp4</span>.</p>
+</div></div>
+
+<div class="step"><div class="num">12</div><div>
+<h2>Обновление приложения</h2>
+<p>Чтобы получить новую версию, снова скачайте файл из шага 2 и установите поверх старой. Настройки и вход в аккаунт сохранятся.</p>
+</div></div>
+
+<h2 style="margin-top:28px">Проблемы и ответы</h2>
+<details><summary>«Google Cloud setup error (code 10)» при входе</summary><p>Подождите несколько минут и попробуйте снова: полностью закройте приложение и откройте заново. Если ошибка повторяется, напишите нам (контакт внизу).</p></details>
+<details><summary>Видео не загружаются</summary><p>Проверьте интернет. Если включено <b>Wi‑Fi only</b>, подключитесь к Wi‑Fi. Загрузка продолжается, даже если закрыть приложение, и сама повторяется при ошибках.</p></details>
+<details><summary>Не тот язык интерфейса</summary><p>Нажмите кнопку <b>EN / עב</b> вверху приложения, чтобы переключить английский и иврит.</p></details>
+<details><summary>Телефон греется или быстро садится батарея</summary><p>Непрерывная видеозапись — тяжёлая работа. Для долгой съёмки поставьте телефон на зарядку и выберите 720p.</p></details>
+<details><summary>Сколько места занимает на Google Диске?</summary><p>Около 75 МБ за 2 минуты в 1080p (примерно 2,3 ГБ в час) или около 45 МБ за 2 минуты в 720p (примерно 1,4 ГБ в час). В бесплатном Google-аккаунте 15 ГБ.</p></details>
+<details><summary>Как сменить аккаунт или выйти?</summary><p>Нажмите <b>Sign out</b> вверху, затем <b>Sign in with Google</b> и выберите другой аккаунт. Чтобы полностью отозвать доступ DriveCam: <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p></details>
+
+<footer>Вопросы: <a href="mailto:alexiguy1807@gmail.com">alexiguy1807@gmail.com</a> · <a href="privacy.html">Политика конфиденциальности</a> · <a href="./">DriveCam</a></footer>
+</section>
+
+</main>
+<script>
+  (function () {
+    var langs = ["en", "he", "ru"];
+    function show(l) {
+      if (langs.indexOf(l) < 0) l = "en";
+      langs.forEach(function (x) {
+        document.getElementById(x).classList.toggle("show", x === l);
+        document.querySelector('[data-l="' + x + '"]').classList.toggle("on", x === l);
+      });
+      document.documentElement.lang = l;
+      if (location.hash !== "#" + l) history.replaceState(null, "", "#" + l);
+    }
+    document.querySelectorAll(".langs button").forEach(function (b) {
+      b.addEventListener("click", function () { show(b.getAttribute("data-l")); window.scrollTo(0, 0); });
+    });
+    var fromHash = location.hash.replace("#", "");
+    var nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+    if (nav === "iw") nav = "he";
+    show(langs.indexOf(fromHash) >= 0 ? fromHash : nav);
+  })();
+</script>
+</body>
+</html>
