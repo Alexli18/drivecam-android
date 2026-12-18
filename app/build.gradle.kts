@@ -11,8 +11,8 @@ android {
         applicationId = "com.rut.drivecam"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionName = "1.$versionCode"
     }
 
     // Fixed key so the SHA-1 registered in Google Cloud never changes between builds

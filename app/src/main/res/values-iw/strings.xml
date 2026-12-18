@@ -32,4 +32,18 @@
     <string name="loading_folders">טוען תיקיות…</string>
     <string name="folders_error">לא ניתן לטעון תיקיות: %1$s</string>
     <string name="folder_created">התיקייה נוצרה: %1$s</string>
+    <string name="help_title">עזרה</string>
+    <string name="report_problem">דיווח על בעיה</string>
+    <string name="install_guide">מדריך התקנה</string>
+    <string name="privacy_policy">מדיניות פרטיות</string>
+    <string name="crash_title">DriveCam נסגרה באופן לא צפוי</string>
+    <string name="send_report_question">לשלוח דיווח על הבעיה למפתח? אפשר לתאר מה קרה לפני השליחה.</string>
+    <string name="send_report">שליחת דיווח</string>
+    <string name="not_now">לא עכשיו</string>
+    <string name="report_public_note">הדיווח מתפרסם כ-issue ציבורי ב-GitHub כדי שהמפתח יוכל לתקן את הבעיה. הוא כולל את דגם הטלפון, גרסת Android ויומן האפליקציה. הוא לא כולל את האימייל שלכם, את הסרטונים או את הקבצים ב-Drive.</string>
+    <string name="report_hint">מה קרה? על מה לחצתם?</string>
+    <string name="send">שליחה</string>
+    <string name="report_sending">שולח דיווח…</string>
+    <string name="report_sent">הדיווח נשלח (#%1$d). תודה!</string>
+    <string name="report_failed">לא ניתן לשלוח את הדיווח. בדקו את החיבור לאינטרנט ונסו שוב.</string>
 </resources>

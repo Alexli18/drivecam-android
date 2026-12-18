@@ -10,6 +10,8 @@
 - 🇮🇱 [מדריך התקנה (עברית)](https://alexli18.github.io/drivecam-android/install.html#he)
 - 🇷🇺 [Инструкция по установке (русский)](https://alexli18.github.io/drivecam-android/install.html#ru)
 
+🐞 Нашли проблему? В приложении нажмите **? → Report a problem**: отчёт автоматически появится в [Issues](https://github.com/Alexli18/drivecam-android/issues).
+
 🔒 [Privacy Policy](https://alexli18.github.io/drivecam-android/privacy.html)
 
 ---
@@ -55,6 +57,10 @@ Client ID и секреты в код вставлять не нужно: для
 ### Открыть приложение для всех
 
 Чтобы не добавлять каждого вручную, в разделе **Audience** нажмите **Publish app**. Scope `drive.file` не считается чувствительным, поэтому Google проверяет только название и логотип, без долгого аудита безопасности.
+
+## Отчёты о проблемах
+
+Кнопка **?** → **Report a problem** в приложении отправляет описание, данные устройства и журнал на скрипт Google Apps Script (`relay/Code.gs`, аккаунт alexligay1807), который создаёт issue в этом репозитории. Токен GitHub (fine-grained, только Issues для drivecam-android, до 17.12.2027) хранится в свойствах скрипта `GITHUB_TOKEN`, в приложении его нет. Лимит: 30 отчётов в час.
 
 ## Файлы
 

@@ -33,4 +33,19 @@
     <string name="loading_folders">Loading folders…</string>
     <string name="folders_error">Couldn\'t load folders: %1$s</string>
     <string name="folder_created">Folder created: %1$s</string>
+    <string name="help" translatable="false">?</string>
+    <string name="help_title">Help</string>
+    <string name="report_problem">Report a problem</string>
+    <string name="install_guide">Installation guide</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="crash_title">DriveCam closed unexpectedly</string>
+    <string name="send_report_question">Send a problem report to the developer? You can describe what happened before sending.</string>
+    <string name="send_report">Send report</string>
+    <string name="not_now">Not now</string>
+    <string name="report_public_note">The report is published as a public issue on GitHub so the developer can fix the problem. It includes your phone model, Android version and the app log. It does not include your email, your videos or your Drive files.</string>
+    <string name="report_hint">What happened? What did you press?</string>
+    <string name="send">Send</string>
+    <string name="report_sending">Sending report…</string>
+    <string name="report_sent">Report sent (#%1$d). Thank you!</string>
+    <string name="report_failed">Couldn\'t send the report. Check the internet and try again.</string>
 </resources>

@@ -3,7 +3,9 @@ package com.rut.drivecam
 import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
@@ -60,6 +62,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var accountText: TextView
     private lateinit var loginButton: TextView
     private lateinit var langButton: TextView
+    private lateinit var helpButton: TextView
     private lateinit var qualityChip: TextView
     private lateinit var wifiChip: TextView
     private lateinit var folderChip: TextView
@@ -108,14 +111,19 @@ class MainActivity : AppCompatActivity() {
                 GoogleSignIn.getSignedInAccountFromIntent(res.data).getResult(ApiException::class.java)
                 updateAccount()
             } catch (e: ApiException) {
-                toast(
-                    when (e.statusCode) {
-                        12501 -> getString(R.string.sign_in_cancelled)
-                        10 -> getString(R.string.sign_in_dev_error)
-                        7 -> getString(R.string.no_internet)
-                        else -> getString(R.string.sign_in_failed, e.statusCode)
-                    }
-                )
+                val msg = when (e.statusCode) {
+                    12501 -> getString(R.string.sign_in_cancelled)
+                    10 -> getString(R.string.sign_in_dev_error)
+                    7 -> getString(R.string.no_internet)
+                    else -> getString(R.string.sign_in_failed, e.statusCode)
+                }
+                if (e.statusCode == 12501) {
+                    AppLog.i(this, "Sign-in cancelled by user")
+                    toast(msg)
+                } else {
+                    AppLog.e(this, "Sign-in failed, status ${e.statusCode}", e)
+                    offerReport(msg, "sign-in failed (code ${e.statusCode})")
+                }
             }
         }
 
@@ -129,6 +137,8 @@ class MainActivity : AppCompatActivity() {
         accountText = findViewById(R.id.accountText)
         loginButton = findViewById(R.id.loginButton)
         langButton = findViewById(R.id.langButton)
+        helpButton = findViewById(R.id.helpButton)
+        helpButton.setOnClickListener { showHelp() }
         qualityChip = findViewById(R.id.qualityChip)
         wifiChip = findViewById(R.id.wifiChip)
         folderChip = findViewById(R.id.folderChip)
@@ -175,6 +185,15 @@ class MainActivity : AppCompatActivity() {
         updateChips()
         updateRecordUi()
 
+        Thread {
+            AppLog.i(applicationContext, "App opened: " + BugReport.deviceInfo(applicationContext, "start").lines().drop(1).joinToString(" | "))
+        }.start()
+        val diag = getSharedPreferences("diag", MODE_PRIVATE)
+        if (savedInstanceState == null && diag.getBoolean("crashed", false)) {
+            diag.edit().putBoolean("crashed", false).apply()
+            offerReport(getString(R.string.crash_title), "crash on previous run")
+        }
+
         val needed = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
         if (needed.all { granted(it) }) startCamera() else permLauncher.launch(needed)
     }
@@ -188,11 +207,83 @@ class MainActivity : AppCompatActivity() {
         // The camera is released when the app goes to background, so end the session cleanly;
         // the last clip is still saved and uploaded.
         if (sessionActive) {
+            AppLog.w(this, "App went to background during recording")
             stopSession()
             toast(getString(R.string.stopped_background))
         }
         handler.removeCallbacks(tickRunnable)
         super.onStop()
+    }
+
+    // ---------- Help / problem reports ----------
+
+    private fun showHelp() {
+        val items = arrayOf(
+            getString(R.string.report_problem),
+            getString(R.string.install_guide),
+            getString(R.string.privacy_policy)
+        )
+        val lang = if (isHebrew()) "he" else "en"
+        AlertDialog.Builder(this)
+            .setTitle(R.string.help_title)
+            .setItems(items) { _, which ->
+                when (which) {
+                    0 -> showReportDialog(null)
+                    1 -> openUrl("https://alexli18.github.io/drivecam-android/install.html#$lang")
+                    2 -> openUrl("https://alexli18.github.io/drivecam-android/privacy.html" + if (lang == "he") "#he" else "")
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun offerReport(title: String, reason: String) {
+        if (isFinishing) return
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(R.string.send_report_question)
+            .setPositiveButton(R.string.send_report) { _, _ -> showReportDialog(reason) }
+            .setNegativeButton(R.string.not_now, null)
+            .show()
+    }
+
+    private fun showReportDialog(reason: String?) {
+        if (isFinishing) return
+        val input = EditText(this).apply {
+            hint = getString(R.string.report_hint)
+            minLines = 3
+            maxLines = 8
+            gravity = android.view.Gravity.TOP or android.view.Gravity.START
+        }
+        val box = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+            addView(input)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.report_problem)
+            .setMessage(R.string.report_public_note)
+            .setView(box)
+            .setPositiveButton(R.string.send) { _, _ ->
+                val description = input.text.toString().trim()
+                Toast.makeText(this, R.string.report_sending, Toast.LENGTH_SHORT).show()
+                Thread {
+                    try {
+                        val number = BugReport.post(applicationContext, reason, description)
+                        AppLog.i(applicationContext, "Problem report sent as issue #$number")
+                        runOnUiThread { toast(getString(R.string.report_sent, number)) }
+                    } catch (e: Exception) {
+                        AppLog.w(applicationContext, "Problem report failed", e)
+                        runOnUiThread { toast(getString(R.string.report_failed)) }
+                    }
+                }.start()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun openUrl(url: String) {
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { }
     }
 
     // ---------- Language ----------
@@ -243,9 +334,10 @@ class MainActivity : AppCompatActivity() {
             try {
                 work(GoogleAuth.token(applicationContext, email))
             } catch (e: UserRecoverableAuthException) {
+                AppLog.w(applicationContext, "Drive needs user consent again", e)
                 runOnUiThread { e.intent?.let { startActivity(it) } }
             } catch (e: Exception) {
-                Log.w(TAG, "Drive request failed", e)
+                AppLog.e(applicationContext, "Drive folder request failed", e)
                 runOnUiThread { toast(getString(R.string.folders_error, e.message ?: "")) }
             }
         }.start()
@@ -341,8 +433,9 @@ class MainActivity : AppCompatActivity() {
                 provider.unbindAll()
                 provider.bindToLifecycle(this, selector, preview, vc)
                 videoCapture = vc
+                AppLog.i(this, "Camera ready: front=$useFrontCamera, quality=${if (is720) "720p" else "1080p"}")
             } catch (e: Exception) {
-                Log.e(TAG, "bind failed", e)
+                AppLog.e(this, "Camera bind failed (front=$useFrontCamera, 720=$is720)", e)
                 videoCapture = null
                 statusText.text = getString(R.string.camera_failed, e.message ?: "")
             }
@@ -356,6 +449,7 @@ class MainActivity : AppCompatActivity() {
     private fun startSession() {
         if (GoogleAuth.account(this) == null) { toast(getString(R.string.sign_in_first)); return }
         if (videoCapture == null) { toast(getString(R.string.camera_not_ready)); return }
+        AppLog.i(this, "Recording started")
         sessionActive = true
         segmentsDone = 0
         startSegment()
@@ -363,6 +457,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun stopSession() {
+        if (sessionActive) AppLog.i(this, "Recording stopped after $segmentsDone clip(s)")
         sessionActive = false
         startAfterFinalize = false
         handler.removeCallbacks(rotateRunnable)
@@ -402,6 +497,7 @@ class MainActivity : AppCompatActivity() {
                 if (event is VideoRecordEvent.Finalize) onClipFinished(event, file, email)
             }
         } catch (e: IllegalStateException) {
+            AppLog.w(this, "Next clip start deferred: ${e.message}")
             // Previous clip is still closing: start right after it finalizes
             startAfterFinalize = true
             return
@@ -413,7 +509,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onClipFinished(event: VideoRecordEvent.Finalize, file: File, email: String) {
-        if (event.hasError()) Log.w(TAG, "Clip ${file.name} finalized with error ${event.error}", event.cause)
+        AppLog.i(this, "Clip ${file.name} finished: ${file.length() / 1024} KB, error=${event.error}")
+        if (event.hasError()) AppLog.w(this, "Clip ${file.name} finalized with error ${event.error}", event.cause)
 
         if (file.exists() && file.length() > 0) {
             segmentsDone++
@@ -427,6 +524,7 @@ class MainActivity : AppCompatActivity() {
             startSegment()
         } else if (sessionActive && file == currentFile) {
             // The clip stopped by itself (camera error): keep going with a new one
+            AppLog.w(this, "Clip stopped unexpectedly, restarting")
             recording = null
             currentFile = null
             handler.postDelayed({ if (sessionActive) startSegment() }, 500)
@@ -458,6 +556,7 @@ class MainActivity : AppCompatActivity() {
         folderChip.alpha = idleControls
         switchCamera.alpha = idleControls
         langButton.alpha = idleControls
+        helpButton.alpha = idleControls
         loginButton.alpha = idleControls
 
         recPill.visibility = if (sessionActive) View.VISIBLE else View.GONE

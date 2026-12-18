@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
+        android:name=".DriveCamApp"
         android:allowBackup="false"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
@@ -22,6 +23,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
 
         <!-- Remembers the in-app language choice on Android 12 and older -->
         <service

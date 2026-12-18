@@ -34,6 +34,19 @@
             android:textSize="13sp" />
 
         <TextView
+            android:id="@+id/helpButton"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/chip"
+            android:contentDescription="@string/help_title"
+            android:gravity="center"
+            android:text="@string/help"
+            android:textColor="@color/chip_text"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/langButton"
             android:layout_width="40dp"
             android:layout_height="32dp"

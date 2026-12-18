@@ -1,7 +1,6 @@
 package com.rut.drivecam
 
 import android.content.Context
-import android.util.Log
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.NetworkType
@@ -28,6 +27,8 @@ class UploadWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
         if (!file.exists()) return Result.success()
 
         var token: String? = null
+        val started = System.currentTimeMillis()
+        AppLog.i(applicationContext, "Upload start ${file.name} (${file.length() / 1024} KB, attempt ${runAttemptCount + 1})")
         return try {
             token = GoogleAuth.token(applicationContext, email)
             val chosen = inputData.getString(KEY_FOLDER)
@@ -43,14 +44,15 @@ class UploadWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
                 DriveApi.forgetFolder(applicationContext, email)
                 DriveApi.upload(token, DriveApi.ensureFolder(applicationContext, email, token), file)
             }
+            AppLog.i(applicationContext, "Upload OK ${file.name} in ${(System.currentTimeMillis() - started) / 1000}s")
             file.delete()
             Result.success()
         } catch (e: DriveApi.HttpError) {
-            Log.w(TAG, "Upload failed for ${file.name}", e)
+            AppLog.w(applicationContext, "Upload failed ${file.name}: HTTP ${e.code}", e)
             if (e.code == 401 && token != null) GoogleAuth.invalidate(applicationContext, token)
             Result.retry()
         } catch (e: Exception) {
-            Log.w(TAG, "Upload failed for ${file.name}", e)
+            AppLog.w(applicationContext, "Upload failed ${file.name}: ${e.javaClass.simpleName}", e)
             Result.retry()
         }
     }
