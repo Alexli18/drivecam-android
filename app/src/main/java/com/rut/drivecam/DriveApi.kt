@@ -62,6 +62,52 @@ object DriveApi {
         return id
     }
 
+    /** All folders this app created in the user's Drive (drive.file scope only sees those). */
+    fun listFolders(token: String): List<Pair<String, String>> {
+        val url = "https://www.googleapis.com/drive/v3/files".toHttpUrl().newBuilder()
+            .addQueryParameter("q", "mimeType='application/vnd.google-apps.folder' and trashed=false")
+            .addQueryParameter("fields", "files(id,name)")
+            .addQueryParameter("orderBy", "name")
+            .addQueryParameter("pageSize", "200")
+            .addQueryParameter("spaces", "drive")
+            .build()
+        val arr = JSONObject(call(Request.Builder().url(url).auth(token).build())).getJSONArray("files")
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            o.getString("id") to o.getString("name")
+        }
+    }
+
+    /** Creates a folder at the top level of My Drive and returns its id. */
+    fun createFolder(token: String, name: String): String {
+        val body = JSONObject()
+            .put("name", name)
+            .put("mimeType", "application/vnd.google-apps.folder")
+            .toString().toRequestBody(JSON)
+        val req = Request.Builder()
+            .url("https://www.googleapis.com/drive/v3/files?fields=id")
+            .auth(token).post(body).build()
+        return JSONObject(call(req)).getString("id")
+    }
+
+    /** Folder chosen by the user for new clips (null = default "DriveCam" folder). */
+    fun selectedFolderId(ctx: Context, email: String): String? =
+        prefs(ctx).getString("target_$email", null)
+
+    fun selectedFolderName(ctx: Context, email: String): String =
+        prefs(ctx).getString("target_name_$email", null) ?: FOLDER_NAME
+
+    fun defaultFolderId(ctx: Context, email: String): String? =
+        prefs(ctx).getString("folder_$email", null)
+
+    fun selectFolder(ctx: Context, email: String, id: String, name: String) {
+        prefs(ctx).edit().putString("target_$email", id).putString("target_name_$email", name).apply()
+    }
+
+    fun clearSelectedFolder(ctx: Context, email: String) {
+        prefs(ctx).edit().remove("target_$email").remove("target_name_$email").apply()
+    }
+
     /** Resumable upload (works for big files, streams from disk). */
     fun upload(token: String, folderId: String, file: File) {
         val meta = JSONObject()

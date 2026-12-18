@@ -24,4 +24,13 @@
     <string name="start_recording">Start recording</string>
     <string name="stop_recording">Stop recording</string>
     <string name="lang_toggle">עב</string>
+    <string name="folder_label">Folder: %1$s</string>
+    <string name="choose_folder">Save videos to</string>
+    <string name="new_folder">+ New folder</string>
+    <string name="folder_name_hint">Folder name</string>
+    <string name="create">Create</string>
+    <string name="cancel">Cancel</string>
+    <string name="loading_folders">Loading folders…</string>
+    <string name="folders_error">Couldn\'t load folders: %1$s</string>
+    <string name="folder_created">Folder created: %1$s</string>
 </resources>

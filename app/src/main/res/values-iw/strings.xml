@@ -23,4 +23,13 @@
     <string name="start_recording">התחלת הקלטה</string>
     <string name="stop_recording">עצירת הקלטה</string>
     <string name="lang_toggle">EN</string>
+    <string name="folder_label">תיקייה: %1$s</string>
+    <string name="choose_folder">לשמור סרטונים ב-</string>
+    <string name="new_folder">+ תיקייה חדשה</string>
+    <string name="folder_name_hint">שם התיקייה</string>
+    <string name="create">יצירה</string>
+    <string name="cancel">ביטול</string>
+    <string name="loading_folders">טוען תיקיות…</string>
+    <string name="folders_error">לא ניתן לטעון תיקיות: %1$s</string>
+    <string name="folder_created">התיקייה נוצרה: %1$s</string>
 </resources>

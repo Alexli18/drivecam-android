@@ -30,12 +30,16 @@ class UploadWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
         var token: String? = null
         return try {
             token = GoogleAuth.token(applicationContext, email)
-            val folder = DriveApi.ensureFolder(applicationContext, email, token)
+            val chosen = inputData.getString(KEY_FOLDER)
+            val folder = chosen ?: DriveApi.ensureFolder(applicationContext, email, token)
             try {
                 DriveApi.upload(token, folder, file)
             } catch (e: DriveApi.HttpError) {
                 if (e.code != 404) throw e
-                // Folder was deleted by the user: create it again and retry once
+                // Folder was deleted by the user: fall back to the default "DriveCam" folder
+                if (chosen != null && DriveApi.selectedFolderId(applicationContext, email) == chosen) {
+                    DriveApi.clearSelectedFolder(applicationContext, email)
+                }
                 DriveApi.forgetFolder(applicationContext, email)
                 DriveApi.upload(token, DriveApi.ensureFolder(applicationContext, email, token), file)
             }
@@ -55,13 +59,14 @@ class UploadWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params)
         const val TAG = "drive_upload"
         private const val KEY_PATH = "path"
         private const val KEY_EMAIL = "email"
+        private const val KEY_FOLDER = "folder"
 
-        fun enqueue(ctx: Context, file: File, email: String, wifiOnly: Boolean) {
+        fun enqueue(ctx: Context, file: File, email: String, folderId: String?, wifiOnly: Boolean) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
                 .build()
             val request = OneTimeWorkRequestBuilder<UploadWorker>()
-                .setInputData(workDataOf(KEY_PATH to file.absolutePath, KEY_EMAIL to email))
+                .setInputData(workDataOf(KEY_PATH to file.absolutePath, KEY_EMAIL to email, KEY_FOLDER to folderId))
                 .setConstraints(constraints)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
                 .addTag(TAG)

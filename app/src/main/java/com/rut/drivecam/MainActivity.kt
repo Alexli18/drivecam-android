@@ -12,11 +12,13 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
+import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.camera.core.CameraSelector
@@ -35,6 +37,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.google.android.gms.auth.UserRecoverableAuthException
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.common.api.ApiException
 import java.io.File
@@ -58,6 +61,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var langButton: TextView
     private lateinit var qualityChip: TextView
     private lateinit var wifiChip: TextView
+    private lateinit var folderChip: TextView
     private lateinit var recordButton: View
     private lateinit var recInner: View
     private lateinit var recPill: LinearLayout
@@ -126,6 +130,9 @@ class MainActivity : AppCompatActivity() {
         langButton = findViewById(R.id.langButton)
         qualityChip = findViewById(R.id.qualityChip)
         wifiChip = findViewById(R.id.wifiChip)
+        folderChip = findViewById(R.id.folderChip)
+        folderChip.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_folder, 0, 0, 0)
+        folderChip.setOnClickListener { onFolderClick() }
         recordButton = findViewById(R.id.recordButton)
         recInner = findViewById(R.id.recInner)
         recPill = findViewById(R.id.recPill)
@@ -218,6 +225,87 @@ class MainActivity : AppCompatActivity() {
             ?: getString(R.string.account_none)
         loginButton.text = getString(if (acc != null) R.string.sign_out else R.string.sign_in)
         loginButton.isSelected = acc == null
+        updateFolderChip()
+    }
+
+    // ---------- Drive folder ----------
+
+    private fun updateFolderChip() {
+        val email = GoogleAuth.account(this)?.email
+        folderChip.visibility = if (email != null) View.VISIBLE else View.GONE
+        if (email != null) folderChip.text = getString(R.string.folder_label, DriveApi.selectedFolderName(this, email))
+    }
+
+    /** Runs Drive calls off the main thread and reports back on it. */
+    private fun driveTask(email: String, work: (String) -> Unit) {
+        Thread {
+            try {
+                work(GoogleAuth.token(applicationContext, email))
+            } catch (e: UserRecoverableAuthException) {
+                runOnUiThread { e.intent?.let { startActivity(it) } }
+            } catch (e: Exception) {
+                Log.w(TAG, "Drive request failed", e)
+                runOnUiThread { toast(getString(R.string.folders_error, e.message ?: "")) }
+            }
+        }.start()
+    }
+
+    private fun onFolderClick() {
+        if (sessionActive) { toast(getString(R.string.stop_first)); return }
+        val email = GoogleAuth.account(this)?.email ?: run { toast(getString(R.string.sign_in_first)); return }
+        Toast.makeText(this, R.string.loading_folders, Toast.LENGTH_SHORT).show()
+        driveTask(email) { token ->
+            DriveApi.ensureFolder(applicationContext, email, token)
+            val folders = DriveApi.listFolders(token)
+            runOnUiThread { if (!isFinishing) showFolderDialog(email, folders) }
+        }
+    }
+
+    private fun showFolderDialog(email: String, folders: List<Pair<String, String>>) {
+        val current = DriveApi.selectedFolderId(this, email) ?: DriveApi.defaultFolderId(this, email)
+        val items = folders.map { (id, name) -> if (id == current) "✓  $name" else "     $name" } +
+            getString(R.string.new_folder)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.choose_folder)
+            .setItems(items.toTypedArray()) { _, which ->
+                if (which == folders.size) {
+                    askNewFolder(email)
+                } else {
+                    val (id, name) = folders[which]
+                    DriveApi.selectFolder(this, email, id, name)
+                    updateFolderChip()
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun askNewFolder(email: String) {
+        val input = EditText(this).apply {
+            hint = getString(R.string.folder_name_hint)
+            setSingleLine()
+        }
+        val box = android.widget.FrameLayout(this).apply {
+            setPadding(dp(20), dp(8), dp(20), 0)
+            addView(input)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.new_folder)
+            .setView(box)
+            .setPositiveButton(R.string.create) { _, _ ->
+                val name = input.text.toString().trim().replace("'", "")
+                if (name.isEmpty()) return@setPositiveButton
+                driveTask(email) { token ->
+                    val id = DriveApi.createFolder(token, name)
+                    runOnUiThread {
+                        DriveApi.selectFolder(this, email, id, name)
+                        updateFolderChip()
+                        toast(getString(R.string.folder_created, name))
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     // ---------- Camera ----------
@@ -328,7 +416,7 @@ class MainActivity : AppCompatActivity() {
 
         if (file.exists() && file.length() > 0) {
             segmentsDone++
-            UploadWorker.enqueue(this, file, email, wifiOnly)
+            UploadWorker.enqueue(this, file, email, DriveApi.selectedFolderId(this, email), wifiOnly)
         } else {
             file.delete()
         }
@@ -366,6 +454,7 @@ class MainActivity : AppCompatActivity() {
 
         val idleControls = if (sessionActive) 0.35f else 1f
         qualityChip.alpha = idleControls
+        folderChip.alpha = idleControls
         switchCamera.alpha = idleControls
         langButton.alpha = idleControls
         loginButton.alpha = idleControls
