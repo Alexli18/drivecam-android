@@ -14,7 +14,7 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
- * Uploads one finished 2-minute clip to the Drive of the account that recorded it.
+ * Uploads one finished 30-second clip to the Drive of the account that recorded it.
  * WorkManager keeps the queue even if the app is closed or the phone restarts,
  * and retries when the internet comes back. The local file is deleted only
  * after a successful upload.

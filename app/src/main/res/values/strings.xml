@@ -7,8 +7,8 @@
     <string name="status_ready">Ready to record</string>
     <string name="status_camera_starting">Starting camera…</string>
     <string name="queue_status">On Drive: %1$d · Uploading: %2$d · Waiting: %3$d</string>
-    <string name="quality_1080">1080p · ~75 MB</string>
-    <string name="quality_720">720p · ~45 MB</string>
+    <string name="quality_1080">1080p · ~2.3 GB/h</string>
+    <string name="quality_720">720p · ~1.4 GB/h</string>
     <string name="wifi_only">Wi‑Fi only</string>
     <string name="need_camera">Camera permission is needed (Settings → Apps → DriveCam)</string>
     <string name="sign_in_cancelled">Sign-in cancelled</string>

@@ -49,9 +49,10 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "DriveCam"
-        private const val SEGMENT_MS = 2 * 60 * 1000L          // 2 minutes per clip
-        private const val BITRATE_1080 = 5_000_000             // ~75 MB per 2 min
-        private const val BITRATE_720 = 3_000_000              // ~45 MB per 2 min
+        private const val SEGMENT_SEC = 30                     // clip length: short, so little is lost if the phone is taken
+        private const val SEGMENT_MS = SEGMENT_SEC * 1000L
+        private const val BITRATE_1080 = 5_000_000             // ~2.3 GB per hour
+        private const val BITRATE_720 = 3_000_000              // ~1.4 GB per hour
     }
 
     private lateinit var previewView: PreviewView
@@ -372,7 +373,7 @@ class MainActivity : AppCompatActivity() {
         updateStatus()
     }
 
-    /** Every 2 minutes: close the current clip and immediately open the next one. */
+    /** Every SEGMENT_SEC seconds: close the current clip and immediately open the next one. */
     private fun rotateSegment() {
         if (!sessionActive) return
         val old = recording
@@ -478,8 +479,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateStatus() {
         if (sessionActive) {
-            val s = ((SystemClock.elapsedRealtime() - segmentStartedAt) / 1000).coerceIn(0, 120)
-            recText.text = String.format(Locale.US, "REC  %d:%02d / 2:00  #%d", s / 60, s % 60, segmentsDone + 1)
+            val s = ((SystemClock.elapsedRealtime() - segmentStartedAt) / 1000).coerceIn(0, SEGMENT_SEC.toLong())
+            recText.text = String.format(Locale.US, "REC  %d:%02d / %d:%02d  #%d", s / 60, s % 60, SEGMENT_SEC / 60, SEGMENT_SEC % 60, segmentsDone + 1)
         }
         val line1 = when {
             sessionActive -> null
